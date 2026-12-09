@@ -1331,16 +1331,20 @@ function calcAll(){
     html+=segCard('PATTERN 2 · 2 PILOTS — 교대 4회',b2,['p1','p2','p1','p2','p1'],S,T,
       `근무 합계 — P1 ${dur(T/2)} · P2 ${dur(T/2)} (P1 이륙·착륙)`);
   }
-  /* PATTERN 3 : 3 PILOTS (동시 2명 근무) */
-  const t1=Math.round(T/3), t2=Math.round(2*T/3);
-  html+=`<div class="pat"><h3>PATTERN 3 · 3 PILOTS — 동시 2명 근무</h3>
-    <div class="lane"><span class="lname">P1</span>${laneBar([[0,t2]],T,'bp1')}</div>
-    <div class="lane"><span class="lname">P2</span>${laneBar([[t1,T]],T,'bp2')}</div>
-    <div class="lane"><span class="lname">P3</span>${laneBar([[0,t1],[t2,T]],T,'bp3')}</div>
-    <div class="seg-row"><span>${clk(S)} – ${clk(S+t1)}</span><span class="who">P1 + P3 (이륙)</span></div>
-    <div class="seg-row"><span>${clk(S+t1)} – ${clk(S+t2)}</span><span class="who">P1 + P2</span></div>
-    <div class="seg-row"><span>${clk(S+t2)} – ${clk(S+T)}</span><span class="who">P2 + P3 (착륙)</span></div>
-    <div class="tot">각 조종사 근무 ${dur(2*T/3)} · 휴식 ${dur(T/3)} — P1 휴식 ${clk(S+t2)}–${clk(S+T)} · P2 휴식 ${clk(S)}–${clk(S+t1)} · P3 휴식 ${clk(S+t1)}–${clk(S+t2)}</div>
+  /* PATTERN 3 : 3 PILOTS (P1·P2·F1, 동시 2명 근무)
+     이륙·착륙은 반드시 P1+F1. P2가 중간에 F1 → P1 순서로 교대해 주고,
+     세 명 모두 근무 2T/3 · 휴식 T/3 로 같게 나눈다.
+     0–T/6 P1+F1(이륙) · T/6–T/2 P1+P2 · T/2–5T/6 P2+F1 · 5T/6–T P1+F1(착륙) */
+  const q1=Math.round(T/6), q2=Math.round(T/2), q3=Math.round(5*T/6);
+  html+=`<div class="pat"><h3>PATTERN 3 · 3 PILOTS — P1·P2·F1</h3>
+    <div class="lane"><span class="lname">P1</span>${laneBar([[0,q2],[q3,T]],T,'bp1')}</div>
+    <div class="lane"><span class="lname">P2</span>${laneBar([[q1,q3]],T,'bp2')}</div>
+    <div class="lane"><span class="lname">F1</span>${laneBar([[0,q1],[q2,T]],T,'bp3')}</div>
+    <div class="seg-row"><span>${clk(S)} – ${clk(S+q1)}</span><span class="who">P1 + F1 (이륙)</span></div>
+    <div class="seg-row"><span>${clk(S+q1)} – ${clk(S+q2)}</span><span class="who">P1 + P2</span></div>
+    <div class="seg-row"><span>${clk(S+q2)} – ${clk(S+q3)}</span><span class="who">P2 + F1</span></div>
+    <div class="seg-row"><span>${clk(S+q3)} – ${clk(S+T)}</span><span class="who">P1 + F1 (착륙)</span></div>
+    <div class="tot">각 조종사 근무 ${dur(2*T/3)} · 휴식 ${dur(T/3)} — P1 휴식 ${clk(S+q2)}–${clk(S+q3)} · F1 휴식 ${clk(S+q1)}–${clk(S+q2)} · P2 휴식 ${clk(S)}–${clk(S+q1)}, ${clk(S+q3)}–${clk(S+T)} (P1·F1 이륙·착륙)</div>
   </div>`;
   out.innerHTML=html;
 }
