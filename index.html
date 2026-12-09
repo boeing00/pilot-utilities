@@ -358,6 +358,53 @@ html.ad-inline.ad-on .toast{bottom:28px}
 .sm-guide b{color:var(--text)}
 .sys-modal .btn{max-width:300px}
 .sys-modal .btn+.btn{margin-top:10px}
+/* ── holdover time (HOT) ────────── */
+body.hot .phase{display:none!important}
+#pHot{display:none;flex-direction:column;flex:1}
+body.hot #pHot{display:flex}
+.h-hide{display:none!important}
+.h-mb{margin-bottom:9px}
+.h-num{font-family:var(--num)}
+.h-res{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 14px;margin-top:16px;text-align:center;transition:border-color .2s}
+.h-ring{width:min(100%,220px);aspect-ratio:1;display:block;margin:0 auto}
+.h-state{display:inline-block;margin-top:10px;padding:7px 14px;border-radius:20px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;font-weight:700;color:#0b0f17;background:var(--dim)}
+.h-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.h-grid .h-cell:first-child{grid-column:1/-1}
+.h-grid .h-cell:first-child .h-val{font-size:30px}
+.h-cell{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 4px}
+.h-cap{font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--dim);margin-bottom:6px;line-height:1.3}
+.h-val{font-family:var(--num);font-size:21px;font-weight:700;color:var(--text);white-space:nowrap}
+.h-val.amber{color:var(--amber)}
+.h-z{font-family:var(--num);font-size:11px;color:var(--dim);margin-top:3px}
+.h-src{font-size:11.5px;color:var(--dim);margin-top:12px;line-height:1.5}
+.h-why{font-size:12px;line-height:1.6;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;text-align:left}
+.h-why:empty{display:none}
+.h-why.bad{color:var(--red);border-color:#6b2020}
+.h-det{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden}
+.h-det.bad{border-color:#6b2020}
+.h-det summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;font-size:13px;font-weight:700}
+.h-det summary::-webkit-details-marker{display:none}
+.h-det.bad summary{color:var(--red)}
+.h-det summary .tg{flex:none;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--dim);border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-weight:500}
+.h-det[open] summary .o,.h-det:not([open]) summary .c{display:none}
+.h-det .bd{padding:0 14px 14px;font-size:12px;line-height:1.6;color:var(--dim)}
+.h-det .bd b{color:var(--text)}
+.h-det table{width:100%;border-collapse:collapse;margin:8px 0;font-size:11px}
+.h-det th,.h-det td{border:1px solid var(--line);padding:6px 3px;text-align:center;color:var(--text)}
+.h-det th{color:var(--dim);font-weight:500;background:var(--panel2)}
+.h-det th.on{color:var(--amber);font-weight:700}
+.h-det td:first-child{text-align:left;font-family:var(--num);font-size:10.5px}
+.h-det td small{display:block;color:var(--dim);font-size:9.5px}
+.h-det tr.dim td{color:var(--dim);opacity:.65}
+.h-det td.hit{background:var(--amber);color:#1a1200;font-weight:700}
+.h-det tr.hit td{background:#6b2020;color:#fff;font-weight:700}
+.h-det ol{padding-left:18px;margin-top:6px;color:var(--text)}
+.h-det li{margin:4px 0}
+.h-notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:18px;font-size:11.5px;line-height:1.65;color:var(--dim)}
+.h-notes b{color:var(--text);font-size:12.5px}
+.h-notes ul{padding-left:16px;margin:6px 0}
+.h-notes p{font-size:10.5px;margin-top:4px}
+.btn#hClear{padding:12px;font-size:12px}
 </style>
 </head>
 <body>
@@ -373,6 +420,7 @@ html.ad-inline.ad-on .toast{bottom:28px}
     <button class="tab" id="tabWind">💨 WIND</button>
     <button class="tab" id="tabFuel">⛽ FUEL</button>
     <button class="tab" id="tabGate">🛫 GATE</button>
+    <button class="tab" id="tabHot">❄️ HOT</button>
   </nav>
 
   <!-- PHASE 1 : SETUP -->
@@ -547,6 +595,122 @@ html.ad-inline.ad-on .toast{bottom:28px}
       ※ 게이트는 출발 2~3시간 전 확정되며 이후에도 변경될 수 있습니다.
       최종 확인은 공항 FIDS 또는 회사 시스템을 따르십시오.
     </p>
+  </section>
+
+
+  <!-- HOLDOVER TIME (FAA HOT Guidelines Winter 2026-2027) -->
+  <section id="pHot">
+    <div class="h-res" id="hRes">
+      <svg class="h-ring" viewBox="0 0 200 200" id="hRing" aria-label="HOT 타이머"></svg>
+      <div class="h-state" id="hState">불러오는 중…</div>
+      <div class="h-grid">
+        <div class="h-cell"><div class="h-cap" id="hL1">HOT 범위</div><div class="h-val amber" id="hRng">–</div></div>
+        <div class="h-cell"><div class="h-cap" id="hL2">최소 HOT 만료</div><div class="h-val" id="hEMin">–</div><div class="h-z" id="hEMinZ">&nbsp;</div></div>
+        <div class="h-cell"><div class="h-cap" id="hL3">최대 HOT 만료</div><div class="h-val" id="hEMax">–</div><div class="h-z" id="hEMaxZ">&nbsp;</div></div>
+      </div>
+      <div class="h-src" id="hSrc"></div>
+      <div class="h-why" id="hWhy"></div>
+    </div>
+    <div id="hSnow"></div>
+    <div id="hHeavy"></div>
+
+    <div class="sec-label">제빙액</div>
+    <div class="g-seg h-mb" id="hType">
+      <button data-t="I">TYPE I</button><button data-t="II">TYPE II</button><button data-t="III">TYPE III</button><button data-t="IV" class="on">TYPE IV</button>
+    </div>
+    <div class="g-fld h-mb" id="hBrandF">
+      <label class="g-cap">브랜드 (기본: TABLE 43 KILFROST ABC-S PLUS)</label>
+      <select class="g-in" id="hBrand"></select>
+    </div>
+    <div class="g-fld h-mb h-hide" id="hSurfF">
+      <label class="g-cap">임계 표면 재질</label>
+      <select class="g-in" id="hSurf"><option value="2">Aluminum (Table 2)</option><option value="3">Composite (Table 3)</option></select>
+    </div>
+    <div class="g-fld h-mb h-hide" id="hRampF">
+      <label class="g-cap">RAMP SPEED 시험값 (불확실하면 LOW)</label>
+      <select class="g-in" id="hRamp"><option value="17">Low speed (Table 17)</option><option value="18">Middle speed (Table 18)</option><option value="19">High speed (Table 19)</option></select>
+    </div>
+    <div class="g-fld h-mb" id="hConcF">
+      <label class="g-cap">농도 FLUID/WATER %</label>
+      <div class="g-seg" id="hConc"><button class="on" data-v="100/0">100/0</button><button data-v="75/25">75/25</button><button data-v="50/50">50/50</button></div>
+    </div>
+    <div class="g-fld h-mb">
+      <label class="g-cap">FLAP/SLAT을 ANTI-ICING 전에 내림</label>
+      <div class="g-seg" id="hAdj"><button class="on" data-v="0">STANDARD</button><button data-v="1">ADJUSTED 76%</button></div>
+    </div>
+    <div class="g-fld h-mb">
+      <label class="g-cap">ROTATION SPEED VR (ALLOWANCE TIME 조건)</label>
+      <select class="g-in" id="hVr"><option value="115">115 kt 이상 (A380)</option><option value="100">100–114 kt</option><option value="0">100 kt 미만</option></select>
+    </div>
+
+    <div class="sec-label">기상</div>
+    <div class="g-row">
+      <div class="g-fld"><label class="g-cap">외기온도 OAT (°C)</label><input class="g-in h-num" id="hOat" inputmode="decimal" value="-5" autocomplete="off"></div>
+      <div class="g-fld"><label class="g-cap">주/야간</label><div class="g-seg" id="hDn"><button class="on" data-v="d">DAY</button><button data-v="n">NIGHT</button></div></div>
+    </div>
+    <div class="g-fld h-mb">
+      <label class="g-cap">강수 형태</label>
+      <select class="g-in" id="hWx">
+        <option value="FROST">Active frost (서리)</option>
+        <option value="FZFG">Freezing fog / mist / ice crystals</option>
+        <option value="SNFZFG">Snow mixed with freezing fog</option>
+        <option value="SN" selected>Snow / snow grains / snow pellets</option>
+        <option value="FZDZ">Freezing drizzle</option>
+        <option value="FZRA">Light freezing rain</option>
+        <option value="SNRA">Moderate snow mixed with rain</option>
+        <option value="CSW">Rain on cold-soaked wing</option>
+        <option value="OTHER">Heavy snow, mod/hvy FZRA, hail (HOT 없음)</option>
+        <optgroup label="Ice pellets / small hail → Allowance time">
+          <option value="PL_L">Light ice pellets (-PL)</option>
+          <option value="PL_L_SN">Light PL + light snow (-PLSN)</option>
+          <option value="PL_L_FZDZ">Light PL + light FZDZ (-PLFZDZ)</option>
+          <option value="PL_L_DZ">Light PL + light drizzle (-PLDZ)</option>
+          <option value="PL_L_FZRA">Light PL + light FZRA (-PLFZRA)</option>
+          <option value="PL_L_RA">Light PL + light rain (-PLRA)</option>
+          <option value="PL_L_FZRASN">Light PL + light FZRA + light snow</option>
+          <option value="PL_L_RASN">Light PL + light rain + light snow</option>
+          <option value="PL_M">Moderate ice pellets (PL)</option>
+          <option value="PL_M_SN">Moderate PL + moderate snow (PLSN)</option>
+          <option value="PL_M_FZDZ">Moderate PL + light/mod FZDZ (PLFZDZ)</option>
+          <option value="PL_M_DZ">Moderate PL + light/mod drizzle (PLDZ)</option>
+          <option value="PL_M_RA">Moderate PL + moderate rain (PLRA)</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="g-row" id="hVisRow">
+      <div class="g-fld"><label class="g-cap">시정 VISIBILITY</label><input class="g-in h-num" id="hVis" inputmode="decimal" value="1600" autocomplete="off"></div>
+      <div class="g-fld"><label class="g-cap">단위</label><div class="g-seg" id="hVisU"><button class="on" data-v="m">METERS</button><button data-v="sm">SM</button></div></div>
+    </div>
+    <div class="g-fld h-mb" id="hIntF">
+      <label class="g-cap">눈 강도 (기본: 시정으로 자동 판정, TABLE 57)</label>
+      <select class="g-in" id="hInt"><option value="auto">자동 (시정 기준)</option><option value="VL">Very light</option><option value="L">Light</option><option value="M">Moderate</option><option value="H">Heavy</option></select>
+    </div>
+
+    <div class="sec-label">시간 (현지시각 · UTC)</div>
+    <div class="g-fld h-mb">
+      <label class="g-cap">현재 시각 기준</label>
+      <div class="g-seg" id="hClk"><button class="on" data-v="dev">기기 시계</button><button data-v="man">직접 입력</button></div>
+    </div>
+    <div class="g-row">
+      <div class="g-fld"><label class="g-cap">현재 시각</label><input class="g-in h-num" id="hNow" type="time"></div>
+      <div class="g-fld"><label class="g-cap">ANTI-ICING 시작</label><input class="g-in h-num" id="hStart" type="time"></div>
+    </div>
+    <p class="g-note" style="margin-top:2px">HOT는 마지막 anti-icing 단계(2-step이면 2단계) 분사 시작 시각부터 잽니다.</p>
+    <button class="btn btn-arm" id="hStartNow">지금 ANTI-ICING 시작</button>
+    <button class="btn btn-ghost" id="hClear">시작 시각 지우기</button>
+
+    <div class="h-notes">
+      <b>사용 전에 확인할 것</b>
+      <ul>
+        <li>FAA 표는 출발 계획용 참고값입니다. 결과 적용 책임은 사용자에게 있고, 실제 판단은 회사 FOM·De/Anti-icing 절차와 pre-takeoff check를 따르세요.</li>
+        <li>강한 바람, jet blast, 날리는 눈, 기체 표면 온도가 OAT보다 낮을 때는 HOT가 범위 최솟값보다 짧아질 수 있습니다.</li>
+        <li>LOUT를 지켜야 합니다. Type I은 혼합액 어는점이 OAT보다 10 °C 이상 낮아야 하고, 노즐 온도 60 °C 이상으로 가열 분사한 경우에만 표가 유효합니다.</li>
+        <li>사용하는 제빙액과 농도가 FAA Table 58–61에 있는지 확인하세요. 브랜드를 모르면 Generic 값을 쓰세요.</li>
+        <li>Allowance time(ice pellets·small hail)은 100/0 농도와 Table 53에서 검증된 제빙액에만 있고, 점검으로 연장할 수 없습니다.</li>
+        <li>Flap/slat을 anti-icing 전에 내렸다면 Appendix A adjusted 값(76%)을 씁니다. 항공사 절차를 따르세요.</li>
+      </ul>
+      <p>근거: FAA Holdover Time Guidelines Winter 2026-2027 (Original Issue, 2026-08-11)</p>
+    </div>
   </section>
 
   <!-- ====== 광고 · Kakao AdFit (화면 하단 고정 바) ======
@@ -950,15 +1114,16 @@ $('btnReset').onclick=()=>{
 
 /* ───────── 탭 전환 ───────── */
 let calcBuilt=false;
-const allTabs=['tabAlarm','tabCalc','tabWind','tabFuel','tabGate'];
+const allTabs=['tabAlarm','tabCalc','tabWind','tabFuel','tabGate','tabHot'];
 function switchTab(active){
-  document.body.classList.remove('calc','wind','fuel','gate');
+  document.body.classList.remove('calc','wind','fuel','gate','hot');
   allTabs.forEach(t=>$(t).classList.remove('on'));
   $(active).classList.add('on');
   if(active==='tabCalc'){document.body.classList.add('calc');if(!calcBuilt){buildCalc();calcBuilt=true;}}
   if(active==='tabWind'){document.body.classList.add('wind');initWind();}
   if(active==='tabFuel'){document.body.classList.add('fuel');initFuel();}
   if(active==='tabGate'){document.body.classList.add('gate');initGate();}
+  if(active==='tabHot'){document.body.classList.add('hot');initHot();}
   restoreWheels();   // 탭 전환 후 휠 위치 복원
 }
 $('tabAlarm').onclick=()=>switchTab('tabAlarm');
@@ -966,6 +1131,7 @@ $('tabCalc').onclick=()=>switchTab('tabCalc');
 $('tabWind').onclick=()=>switchTab('tabWind');
 $('tabFuel').onclick=()=>switchTab('tabFuel');
 $('tabGate').onclick=()=>switchTab('tabGate');
+$('tabHot').onclick=()=>switchTab('tabHot');
 
 /* ───────── 게이트 바로가기 ───────── */
 let gIO='D', gateInit=false;
@@ -1447,6 +1613,243 @@ function adfitOnFail(el){                     // NO-AD 콜백 (ins 객체가 인
     }
   });
   mo.observe(ins, { attributes:true, attributeFilter:["style"] });
+})();
+</script>
+<script>
+/* ───────── HOLDOVER TIME (FAA HOT Guidelines Winter 2026-2027) ─────────
+   표 데이터(hot-data.json, 약 110KB)는 HOT 탭을 처음 열 때만 받는다. */
+(function(){
+const H=id=>document.getElementById(id);
+const VAL={21:"PG",26:"EG",28:"PG",29:"PG",30:"EG",31:"EG",32:"EG",33:"PG",34:"PG",35:"PG",36:"PG",37:"EG",38:"PG",41:"PG",42:"EG",43:"PG",48:"PG",49:"EG"};
+const FROST={bands:[[-1,null],[-3,-1],[-10,-3],[-14,-10],[-21,-14],[-25,-21]],
+ std:{II:[{"100/0":480,"75/25":300,"50/50":120},{"100/0":480,"75/25":300,"50/50":90},{"100/0":480,"75/25":240},{"100/0":360,"75/25":60},{"100/0":180},{"100/0":120}],
+      III:[{"100/0":120,"75/25":60,"50/50":30},{"100/0":120,"75/25":60,"50/50":30},{"100/0":120,"75/25":60},{"100/0":120,"75/25":60},{"100/0":120},{"100/0":120}],
+      IV:[{"100/0":720,"75/25":300,"50/50":180},{"100/0":720,"75/25":300,"50/50":180},{"100/0":600,"75/25":300},{"100/0":360,"75/25":60},{"100/0":360},{"100/0":240}]},
+ adj:{II:[{"100/0":365,"75/25":228,"50/50":91},{"100/0":365,"75/25":228,"50/50":68},{"100/0":365,"75/25":182},{"100/0":274,"75/25":46},{"100/0":137},{"100/0":91}],
+      III:[{"100/0":91,"75/25":46,"50/50":23},{"100/0":91,"75/25":46,"50/50":23},{"100/0":91,"75/25":46},{"100/0":91,"75/25":46},{"100/0":91},{"100/0":91}],
+      IV:[{"100/0":547,"75/25":228,"50/50":137},{"100/0":547,"75/25":228,"50/50":137},{"100/0":456,"75/25":228},{"100/0":274,"75/25":46},{"100/0":274},{"100/0":182}]}};
+// Table 57: 상한(m) → [Day ≤-1, Day >-1, Night ≤-1, Night >-1]
+const T57=[[600,["H","H","H","H"]],[1000,["M","H","H","H"]],[1400,["M","M","M","H"]],[1800,["L","L","M","M"]],[2200,["L","L","M","M"]],[2600,["L","L","M","M"]],[3000,["VL","L","L","L"]],[3600,["VL","VL","L","L"]],[4400,["VL","VL","L","L"]],[5200,["VL","VL","VL","L"]],[1e12,["VL","VL","VL","VL"]]];
+const T57SM=[3/8,5/8,7/8,9/8,11/8,13/8,15/8,9/4,11/4,13/4,1e9];
+const T57L=[["≤ 600","≤ 1/4 (≤ 3/8)"],["> 600–1000","1/2 (> 3/8–5/8)"],["> 1000–1400","3/4 (> 5/8–7/8)"],["> 1400–1800","1 (> 7/8–1 1/8)"],["> 1800–2200","1 1/4 (> 1 1/8–1 3/8)"],["> 2200–2600","1 1/2 (> 1 3/8–1 5/8)"],["> 2600–3000","1 3/4 (> 1 5/8–1 7/8)"],["> 3000–3600","2 (> 1 7/8–2 1/4)"],["> 3600–4400","2 1/2 (> 2 1/4–2 3/4)"],["> 4400–5200","3 (> 2 3/4–3 1/4)"],["> 5200","≥ 3 1/2 (> 3 1/4)"]];
+const INTN={VL:"Very light",L:"Light",M:"Moderate",H:"Heavy"};
+const COL={FZFG:0,SNFZFG:1,SNVL:2,SNL:3,SNM:4,FZDZ:5,FZRA:6,SNRA:7,CSW:8};
+const KEY='hot2627';
+
+let D=null,byT={},adjT={},AW=null,started=false,loading=false;
+const st={type:"IV",brandII:"4",brandIV:"43",surf:"2",ramp:"17",conc:"100/0",adj:"0",vr:"115",oat:"-5",dn:"d",wx:"SN",vis:"1600",visU:"m",int:"auto",clk:"dev",start:null};
+let offset=0,snowInfo=null;
+
+const hm=m=>Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
+const range=(a,b)=>a===b?hm(a):hm(a)+"~"+hm(b);
+const pad=n=>String(n).padStart(2,"0");
+const clock=d=>pad(d.getHours())+":"+pad(d.getMinutes());
+const zclock=d=>pad(d.getUTCHours())+pad(d.getUTCMinutes())+"Z";
+const nowD=()=>new Date(Date.now()+offset);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)Object.assign(st,s);if(st.start&&Date.now()-st.start>12*3600e3)st.start=null}catch(e){}}
+
+/* ── 계산 ── */
+function table(){
+  const n=st.type==="I"?st.surf:st.type==="III"?st.ramp:st.type==="II"?st.brandII:st.brandIV;
+  const t=byT[n];return st.adj==="1"?{...t,b:adjT[t.t],adj:true}:t;
+}
+function allowance(wx,oat,conc,tb){
+  const A=st.adj==="1",T=A?AW.adj:AW.std;let k=null,tn;
+  if(st.type==="I"||st.type==="II")return {err:`Type ${st.type} 제빙액에는 ice pellets·small hail allowance time이 없습니다.`};
+  if(st.type==="III"){k="III";tn=A?"Adj-53":"54"}else{k=VAL[tb.t]||null;tn=k==="EG"?(A?"Adj-54":"55"):(A?"Adj-55":"56")}
+  if(!k)return {err:tb.t===20?"Allowance time은 제빙액 브랜드를 알아야 쓸 수 있습니다 (Generic 불가, Table 53).":"이 제빙액은 allowance time 검증을 받지 않았습니다 (Table 53). Allowance time 없음."};
+  if(conc!=="100/0")return {err:"Allowance time은 100/0(희석 안 함)에서만 씁니다."};
+  const vr=+st.vr;if(vr<100)return {err:"Vr 100 kt 미만 항공기에는 allowance time이 없습니다."};
+  const ci=oat>0?0:oat>=-5?1:oat>=-10?2:oat>=-16?3:oat>=-22?4:5;
+  if(k==="PG"&&ci>=3&&vr<115)return {err:"PG 제빙액은 -10 °C 미만에서 Vr 115 kt 이상일 때만 allowance time이 있습니다."};
+  const v=(T[k][wx]||[])[ci];
+  if(v==null)return {err:`Table ${tn}에 이 강수·온도 조합의 allowance time이 없습니다.`};
+  return {min:v,max:v,at:true,src:`Table ${tn} · ${k==="III"?"Type III":"Type IV "+k} allowance time${A?" (76%)":""}`,
+    extra:"Allowance time은 점검으로 연장할 수 없습니다. 강수가 그 안에 그치고 다시 오지 않으면 분사 시작 후 90분까지 이륙 가능."+(/DZ|RA/.test(wx)?" 이 조건은 그 사이 OAT가 내려가면 이륙 불가.":"")};
+}
+function calc(){
+  const oat=parseFloat(st.oat),wx=st.wx,conc=st.conc,tb=table();
+  const isSnow=["SN","SNFZFG","SNRA"].includes(wx);
+  snowInfo=null;
+  if(isNaN(oat))return {err:"외기온도를 입력하세요."};
+  const visIn=parseFloat(st.vis);let inten=null;
+  if(isSnow&&!isNaN(visIn)){
+    const night=st.dn==="n",row=st.visU==="sm"?T57SM.findIndex(b=>visIn<=b):T57.findIndex(r=>visIn<=r[0]);
+    const col=(night?2:0)+(oat>-1?1:0),a=T57[row][1][col],manual=wx==="SN"&&st.int!=="auto";
+    inten=manual?st.int:a;
+    snowInfo={row,col,auto:a,used:inten,manual,vis:visIn,unit:st.visU,night,oat,wx};
+  }
+  if(wx.startsWith("PL_"))return allowance(wx,oat,conc,tb);
+  if(wx==="OTHER")return {err:"이 강수에는 HOT 가이드라인이 없습니다 (heavy snow, 보통 이상 FZRA, hail)."};
+  if(isSnow&&inten==="H")return {err:"Heavy snow에는 HOT 표 값이 없습니다.",heavy:true};
+  if(isSnow&&wx!=="SN"&&isNaN(visIn))return {err:"눈 강도 확인을 위해 시정을 입력하세요."};
+  const A=st.adj==="1";
+  if(wx==="FROST"){
+    const FT=A?"Table Adj-1":"Table 1";
+    if(st.type==="I"){const v=A?(tb.t==3?27:34):(tb.t==3?35:45);return {min:v,max:v,src:FT+" · Active frost"}}
+    const i=FROST.bands.findIndex(([lo,hi])=>oat>=lo&&(hi===null||oat<hi));
+    if(i<0)return {err:"-25 °C 미만에서는 frost HOT가 없습니다."};
+    const v=FROST[A?"adj":"std"][st.type][i][conc];
+    if(v==null)return {err:`이 온도에서는 ${conc} 농도의 frost HOT가 없습니다.`};
+    return {min:v,max:v,src:FT+" · Active frost"+(st.type==="III"?" (AeroClear MAX, 비가열)":"")};
+  }
+  if((wx==="SNRA"||wx==="CSW")&&oat<=0)return {err:"0 °C 이하에서는 이 조건의 HOT가 없습니다."};
+  const tag=tb.adj?"Adj-":"";
+  const b=tb.b.find(x=>(x.lo===null||oat>=x.lo)&&(x.hi===null||oat<x.hi));
+  if(!b)return {err:`OAT ${oat} °C는 Table ${tag}${tb.t} 범위 밖입니다 (LOUT 확인). HOT 없음.`};
+  const row=st.type==="I"?b.r.NA:b.r[conc];
+  if(!row)return {err:`이 온도 구간(${b.l})에는 ${conc} 농도 값이 없습니다.`};
+  if(wx==="SN"&&!inten)return {err:"시정을 입력하거나 눈 강도를 고르세요."};
+  let key=wx;if(wx==="SN")key="SN"+inten;
+  const snraLight=wx==="SNRA"&&(inten==="VL"||inten==="L");if(snraLight)key="FZRA";
+  const c=row[COL[key]];
+  if(!c)return {err:`Table ${tag}${tb.t}의 ${b.l} 구간에는 이 조건의 HOT가 없습니다 (N/A).`};
+  if(c[2]&&oat<-10)return {err:"FZDZ·light FZRA는 -10 °C 미만에서 HOT가 없습니다."};
+  const extra=snraLight?"눈 강도가 "+INTN[inten]+"여서 FAA 주석(very light/light 눈+비)대로 light freezing rain 값을 적용했습니다."
+    :wx==="SNRA"?"moderate 강도 기준 값입니다.":wx==="FZDZ"?"FZDZ 확인이 안 되면 light FZRA 값을 쓰세요.":"";
+  return {min:c[0],max:c[1],src:`Table ${tag}${tb.t} · ${b.l}${isSnow?" · 눈 "+INTN[inten]:""}${snraLight?" → light FZRA 열":""}`,extra};
+}
+
+/* ── 그리기 ── */
+function setHtml(el,html){
+  if(el.dataset.h===html)return;
+  const wasOpen=!!el.querySelector("details[open]");
+  el.dataset.h=html;el.innerHTML=html;
+  if(wasOpen&&el.querySelector("details"))el.querySelector("details").open=true;
+}
+const TG=(o)=>`<span class="tg"><span class="o">${o} ▾</span><span class="c">접기 ▴</span></span>`;
+function snowBox(){
+  const el=H("hSnow");if(!snowInfo){setHtml(el,"");return}
+  const i=snowInfo,lo=Math.max(0,i.row-1),hi=Math.min(T57.length-1,i.row+1),dn=i.col<2?0:1;
+  const purpose=i.wx==="SN"?"":i.wx==="SNRA"?" (Heavy 여부·light FZRA 적용 판단용)":" (Heavy 여부 판단용)";
+  let rows="";
+  for(let r=lo;r<=hi;r++)rows+=`<tr class="${r===i.row?"":"dim"}"><td>${T57L[r][0]} m<small>${T57L[r][1]} SM</small></td>${T57[r][1].map((v,c)=>`<td class="${r===i.row&&c===i.col?"hit":""}">${INTN[v]}</td>`).join("")}</tr>`;
+  setHtml(el,`<details class="h-det"><summary><span>눈 강도: ${INTN[i.used]} ${i.manual?"(수동 · 자동 판정 "+INTN[i.auto]+")":"(시정으로 자동 판정)"}${purpose}</span>${TG("근거 보기")}</summary><div class="bd">
+  근거: FAA HOT Guidelines Winter 2026-2027, Table 57 Snowfall Intensities as a Function of Prevailing Visibility · 입력 시정 <b>${esc(i.vis)} ${i.unit==="sm"?"SM":"m"}</b>, <b>${i.night?"Night":"Day"}</b>, OAT <b>${esc(i.oat)} °C</b> (${i.oat>-1?"> -1 °C":"≤ -1 °C"} 열)
+  <table><thead><tr><th rowspan="2">시정</th><th colspan="2" class="${dn===0?"on":""}">Day</th><th colspan="2" class="${dn===1?"on":""}">Night</th></tr><tr>${[0,1,2,3].map(c=>`<th class="${c===i.col?"on":""}">${c%2?"> -1 °C":"≤ -1 °C"}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>
+  METAR/SPECI의 prevailing visibility 또는 조종사 관측 시정 기준이고, RVR은 쓰지 않습니다. 안개·연무 등이 같이 있으면 강도가 과대평가될 수 있습니다.</div></details>`);
+}
+function heavyBox(on){
+  const el=H("hHeavy");if(!on){setHtml(el,"");return}
+  const i=snowInfo,cols=[["Day · ≤ -1 °C","≤ 600 m / ≤ 1/4 SM (≤ 3/8)"],["Day · > -1 °C","≤ 1000 m / ≤ 1/2 SM (≤ 5/8)"],["Night · ≤ -1 °C","≤ 1000 m / ≤ 1/2 SM (≤ 5/8)"],["Night · > -1 °C","≤ 1400 m / ≤ 3/4 SM (≤ 7/8)"]];
+  const now=i?`입력값: 시정 ${esc(i.vis)} ${i.unit==="sm"?"SM":"m"} · ${i.night?"Night":"Day"} · OAT ${esc(i.oat)} °C${i.manual?" (Heavy 수동 선택"+(i.auto!=="H"?", 시정 기준 자동 판정은 "+INTN[i.auto]:"")+")":""}`:"";
+  setHtml(el,`<details class="h-det bad"><summary><span>Heavy snow · HOT 없음</span>${TG("기준·이륙 조건 보기")}</summary><div class="bd">${now}
+  <br><br><b>Heavy 판정 기준 (FAA Table 57)</b>
+  <table><thead><tr><th>주/야간 · OAT</th><th>Heavy가 되는 시정</th></tr></thead><tbody>${cols.map((c,k)=>`<tr class="${i&&k===i.col?"hit":""}"><td>${c[0]}</td><td>${c[1]}</td></tr>`).join("")}</tbody></table>
+  같은 시정이라도 밤이거나 OAT가 -1 °C보다 높으면 더 넓은 시정에서 Heavy로 판정됩니다. 강수율로는 액체 환산 2.5 mm/h 초과가 heavy입니다(moderate 1.0~2.5 mm/h). 근거: FAA General Information Issue 4, 3.a
+  <br><br><b>Heavy snow에서 이륙하려면 (FAA General Information Issue 4, 3.d)</b>
+  <ol><li>HOT 표에는 heavy snow 값이 없습니다. 이륙은 승인된 de-icing program(§121.629)을 가진 운항사에 한해 아래 조건으로만 가능합니다.</li>
+  <li>Anti-icing 전에 critical surface가 깨끗해야 하며, 필요하면 먼저 de-icing을 합니다.</li>
+  <li>이륙 5분 이내에 critical surface를 육안 점검합니다(AFM이 요구하면 촉감 점검도). 기내에서 표면이 잘 안 보이면 밖에서 점검합니다.</li>
+  <li>제빙액 failure 여부를 확실히 판단할 수 없으면 이륙할 수 없습니다. 다시 de-icing하고, 눈이 계속 오면 다시 anti-icing합니다. 제빙액이 광택을 잃고 불투명해지며 눈이 쌓이기 시작하면 failure입니다.</li>
+  <li>AFM 절차에 따라 engine run-up을 더 자주 하는 것을 고려합니다.</li></ol>
+  운항 가능 여부는 회사 FOM·De/Anti-icing 절차가 우선합니다.</div></details>`);
+}
+function ring(r,el,start,col){
+  const R=84,C=2*Math.PI*R;let s=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--line)" stroke-width="13"/>`;
+  if(r&&!r.err){
+    const span=r.max||1,p=Math.min(1,el/span),pm=r.min/span;
+    s+=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--amber)" stroke-opacity=".22" stroke-width="13" stroke-dasharray="${C*(1-pm)} ${C}" stroke-dashoffset="${-C*pm}" transform="rotate(-90 100 100)"/>`;
+    if(start)s+=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 100 100)"/>`;
+    const a=2*Math.PI*pm-Math.PI/2;
+    s+=`<line x1="${100+70*Math.cos(a)}" y1="${100+70*Math.sin(a)}" x2="${100+98*Math.cos(a)}" y2="${100+98*Math.sin(a)}" stroke="var(--text)" stroke-width="2.5"/>`;
+    let big,lab;
+    if(!start){big=hm(r.max);lab=r.at?"ALLOWANCE TIME":"최대 HOT"}
+    else if(r.at&&el<=r.max){big=hm(Math.ceil(r.max-el));lab="Allowance time까지"}
+    else if(!r.at&&el<r.min){big=hm(Math.ceil(r.min-el));lab="최소 HOT까지"}
+    else if(!r.at&&el<=r.max){big=hm(Math.ceil(r.max-el));lab="최대 HOT까지"}
+    else{big="+"+hm(Math.floor(el-r.max));lab=r.at?"Allowance time 초과":"최대 HOT 초과"}
+    s+=`<text x="100" y="106" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="38" font-weight="700" fill="var(--text)">${big}</text><text x="100" y="130" text-anchor="middle" font-size="11" fill="var(--dim)">${lab}</text>`;
+  }else s+=`<text x="100" y="110" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="38" font-weight="700" fill="var(--dim)">–:––</text>`;
+  H("hRing").innerHTML=s;
+}
+function render(){
+  if(!D)return;
+  const r=calc();snowBox();heavyBox(!!r.heavy);
+  const now=nowD();
+  if(st.clk==="dev"||document.activeElement!==H("hNow"))H("hNow").value=clock(now);
+  const start=st.start?new Date(st.start):null,el=start?(now-start)/60000:0;
+  let col="var(--dim)",txt;
+  if(r.err){col="var(--red)";txt="HOT 없음"}
+  else if(!start)txt="ANTI-ICING 시작 시각을 입력하세요";
+  else if(r.at){if(el<=r.max){col="var(--green)";txt="ALLOWANCE TIME 이내"}else{col="var(--red)";txt="ALLOWANCE 초과 · 점검으로 연장 불가"}}
+  else if(el<r.min){col="var(--green)";txt="HOT 이내"}
+  else if(el<=r.max){col="var(--amber)";txt="최소 HOT 경과 · 회사 절차에 따른 점검"}
+  else{col="var(--red)";txt="최대 HOT 초과 · 재제빙 또는 회사 절차"}
+  ring(r,el,start,col);
+  H("hState").textContent=txt;H("hState").style.background=col;
+  H("hRes").style.borderColor=r.err||start?col:"var(--line)";
+  H("hL1").textContent=r.at?"ALLOWANCE TIME":"HOT 범위";
+  H("hL2").textContent=r.at?"ALLOWANCE 만료":"최소 HOT 만료";
+  H("hL3").textContent=r.at?"90분 한도 (강수 그친 경우)":"최대 HOT 만료";
+  H("hRng").textContent=r.err?"없음":range(r.min,r.max);
+  H("hRng").style.color=r.err?"var(--red)":"";
+  if(!r.err&&start){
+    const a=new Date(+start+r.min*60000),b=new Date(+start+(r.at?90:r.max)*60000);
+    H("hEMin").textContent=clock(a);H("hEMinZ").textContent=zclock(a);H("hEMax").textContent=clock(b);H("hEMaxZ").textContent=zclock(b);
+  }else{H("hEMin").textContent=H("hEMax").textContent="–";H("hEMinZ").textContent=H("hEMaxZ").textContent=r.err?" ":"시작 시각 입력"}
+  H("hSrc").textContent=r.err?"":"근거: "+r.src;
+  const why=r.heavy?"":(r.err||r.extra||"");
+  H("hWhy").textContent=why;H("hWhy").classList.toggle("bad",!!r.err);
+}
+
+/* ── 입력 ── */
+function seg(id,key,after){
+  H(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{st[key]=b.dataset.v||b.dataset.t;syncUi();after&&after();save();render()});
+}
+function brands(){
+  const list=D.filter(x=>x.ty===st.type);
+  H("hBrand").innerHTML=list.map(x=>`<option value="${x.t}">${esc(x.n.replace(/^SAE Type (II|IV) Fluids$/,"Generic (SAE Type $1)"))} · T${x.t}</option>`).join("");
+  H("hBrand").value=st.type==="IV"?st.brandIV:st.brandII;
+}
+function syncUi(){
+  const segOn=(id,v)=>H(id).querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.v||b.dataset.t)===v));
+  segOn("hType",st.type);segOn("hConc",st.conc);segOn("hAdj",st.adj);segOn("hDn",st.dn);segOn("hVisU",st.visU);segOn("hClk",st.clk);
+  H("hBrandF").classList.toggle("h-hide",st.type==="I"||st.type==="III");
+  H("hSurfF").classList.toggle("h-hide",st.type!=="I");
+  H("hRampF").classList.toggle("h-hide",st.type!=="III");
+  H("hConcF").classList.toggle("h-hide",st.type==="I");
+  const isSnow=["SN","SNFZFG","SNRA"].includes(st.wx);
+  H("hVisRow").classList.toggle("h-hide",!isSnow);H("hIntF").classList.toggle("h-hide",st.wx!=="SN");
+  if(st.type==="II"||st.type==="IV")brands();
+}
+function bind(){
+  H("hType").querySelectorAll("button").forEach(b=>b.onclick=()=>{st.type=b.dataset.t;syncUi();save();render()});
+  seg("hConc","conc");seg("hAdj","adj");seg("hDn","dn");seg("hVisU","visU");
+  H("hClk").querySelectorAll("button").forEach(b=>b.onclick=()=>{st.clk=b.dataset.v;if(st.clk==="dev")offset=0;else H("hNow").focus();syncUi();save();render()});
+  const sel=(id,key)=>H(id).onchange=()=>{st[key]=H(id).value;syncUi();save();render()};
+  sel("hSurf","surf");sel("hRamp","ramp");sel("hVr","vr");sel("hWx","wx");sel("hInt","int");
+  H("hBrand").onchange=()=>{st[st.type==="IV"?"brandIV":"brandII"]=H("hBrand").value;save();render()};
+  const num=(id,key)=>H(id).oninput=()=>{st[key]=H(id).value.trim();save();render()};
+  num("hOat","oat");num("hVis","vis");
+  H("hNow").onchange=()=>{const v=H("hNow").value;if(!v)return;const [h,m]=v.split(":").map(Number);const d=new Date();d.setHours(h,m,0,0);offset=d-Date.now();st.clk="man";syncUi();render()};
+  H("hStart").onchange=()=>{
+    const v=H("hStart").value;if(!v){st.start=null}else{
+      const [h,m]=v.split(":").map(Number),n=nowD(),d=new Date(n);d.setHours(h,m,0,0);
+      if(d-n>6*3600e3)d.setDate(d.getDate()-1);   // 한참 미래면 어제 시각으로 본다
+      st.start=+d}
+    save();render()};
+  H("hStartNow").onclick=()=>{const n=nowD();n.setSeconds(0,0);st.start=+n;H("hStart").value=clock(n);save();render()};
+  H("hClear").onclick=()=>{st.start=null;H("hStart").value="";save();render()};
+}
+function fill(){
+  H("hSurf").value=st.surf;H("hRamp").value=st.ramp;H("hVr").value=st.vr;H("hWx").value=st.wx;H("hInt").value=st.int;
+  H("hOat").value=st.oat;H("hVis").value=st.vis;
+  if(st.start)H("hStart").value=clock(new Date(st.start));
+}
+
+window.initHot=function(){
+  if(started||loading)return;loading=true;
+  load();
+  fetch("hot-data.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+    D=j.D;AW=j.AW;byT=Object.fromEntries(D.map(x=>[String(x.t),x]));adjT=Object.fromEntries(j.DA.map(x=>[x.t,x.b]));
+    started=true;fill();syncUi();bind();render();
+    setInterval(()=>{if(document.body.classList.contains("hot"))render()},1000);
+  }).catch(e=>{loading=false;H("hState").textContent="HOT 표를 불러오지 못했습니다 ("+e.message+"). 다시 시도하세요.";H("hState").style.background="var(--red)"});
+};
 })();
 </script>
 <script async type="text/javascript" charset="utf-8" src="https://t1.kakaocdn.net/kas/static/ba.min.js"></script>
