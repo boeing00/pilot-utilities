@@ -240,12 +240,20 @@ select.g-in{text-align:left;font-size:13px;-webkit-appearance:none;appearance:no
 .bar .bp1{background:var(--amber)}
 .bar .bp2{background:#5B9BD5}
 .bar .bp3{background:var(--green)}
+.bar .bp4{background:#E07B53}
+.bar .bp5{background:#9A7FD1}
 .bar .brest{background:#26314a;color:var(--dim)}
+.pat .psub{font-size:11px;color:var(--dim);margin:-4px 0 10px;line-height:1.55}
+.pchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pchip{font-family:var(--mono);font-size:11px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;
+  background:var(--panel2);color:var(--dim);cursor:pointer}
+.pchip.on{color:#1a1200;background:var(--amber);border-color:var(--amber);font-weight:700}
+.pwarn{font-size:11px;color:var(--amber);font-family:var(--mono);margin-top:6px;line-height:1.55}
 .seg-row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;padding:6px 2px;border-bottom:1px dashed var(--line)}
 .seg-row:last-of-type{border-bottom:none}
 .seg-row .who{color:var(--dim)}
 .lane{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.lane .lname{font-family:var(--mono);font-size:11px;color:var(--dim);width:22px;flex-shrink:0}
+.lane .lname{font-family:var(--mono);font-size:11px;color:var(--dim);width:40px;flex-shrink:0}
 .lane .bar{flex:1;margin-bottom:0;height:16px}
 .tot{font-size:11px;color:var(--dim);margin-top:9px;font-family:var(--mono)}
 .err{color:var(--red);font-size:12px;font-family:var(--mono);margin:10px 2px;line-height:1.6}
@@ -477,6 +485,9 @@ body.hot #pHot{display:flex}
     </div>
     <div class="sec-label">교대 패턴</div>
     <div id="calcOut"></div>
+    <div class="g-note">교대는 TOC 이후 ~ TOD 이전에 한다. Crew Change Briefing — 교대 부기장 10분 전 · 교대 기장 5분 전부터 (훈련·심사 편조는 10분 전).
+      권장: 조종석 연속 근무 4시간(최대 6시간), 기내 휴식 1회 2~4시간, 착륙 임무 조종사에게 마지막 휴식.
+      위 패턴은 예시이며 최종 결정은 PIC. — A380 운항승무원 임무 교대 지침 (Rev. 2026.04.23)</div>
   </section>
 
   <!-- PAGE 3 : WIND CALC -->
@@ -1269,7 +1280,8 @@ function gateCard(it,sdt,io,dayLabel){
 }
 
 /* ───────── 교대 계산기 ───────── */
-const cs={th:10,tm:0, rh:1,rm:0, sh:0,sm:0};   // 총비행 / 마지막근무 / 시작(기본 00:00)
+// 총비행 / 마지막근무(FCRM 기본 1:30) / 시작(기본 00:00) / 4 Breaks 패턴 / 3P 예시안
+const cs={th:10,tm:0, rh:1,rm:30, sh:0,sm:0, p4:'EQ', p3:'1'};
 function wheelGroup(targetId,capText,hMax,hInit,mInit,setH,setM){
   const box=$(targetId);
   const cap=document.createElement('div'); cap.className='ci-cap'; cap.textContent=capText;
@@ -1286,21 +1298,16 @@ function buildCalc(){
   wheelGroup('ciTotal','총 비행시간',20,cs.th,cs.tm,v=>cs.th=v,v=>cs.tm=v);
   wheelGroup('ciLast','마지막 근무',5,cs.rh,cs.rm,v=>cs.rh=v,v=>cs.rm=v);
   wheelGroup('ciStart','시작시간',23,cs.sh,cs.sm,v=>cs.sh=v,v=>cs.sm=v);
+  $('calcOut').addEventListener('click',e=>{
+    const c=e.target.closest('.pchip'); if(!c)return;
+    cs[c.dataset.k]=c.dataset.v; calcAll();
+  });
   calcAll();
 }
 const clk=m=>{m=Math.round(m);const d=Math.floor(m/1440);m=((m%1440)+1440)%1440;
   return pad(Math.floor(m/60))+':'+pad(m%60)+(d>0?'⁺¹':'');};
 const dur=m=>{m=Math.round(m);return Math.floor(m/60)+':'+pad(m%60);};
 
-function segCard(title,bounds,who,S,T,totNote){
-  let bar='',rows='';
-  for(let i=0;i<who.length;i++){
-    const len=bounds[i+1]-bounds[i], w=len/T*100;
-    bar+=`<div class="b${who[i].toLowerCase()}" style="width:${w}%">${w>9?who[i].toUpperCase():''}</div>`;
-    rows+=`<div class="seg-row"><span>${clk(S+bounds[i])} – ${clk(S+bounds[i+1])}</span><span class="who">${who[i].toUpperCase()} · ${dur(len)}</span></div>`;
-  }
-  return `<div class="pat"><h3>${title}</h3><div class="bar">${bar}</div>${rows}<div class="tot">${totNote}</div></div>`;
-}
 function laneBar(blocks,T,cls){ // blocks=[[s,e],...] 근무구간, 나머지 휴식
   let html='',cur=0;
   blocks.forEach(([s,e])=>{
@@ -1311,41 +1318,119 @@ function laneBar(blocks,T,cls){ // blocks=[[s,e],...] 근무구간, 나머지 �
   if(cur<T)html+=`<div class="brest" style="width:${(T-cur)/T*100}%"></div>`;
   return `<div class="bar">${html}</div>`;
 }
+/* 조종사별 근무 레인 카드.
+   crews: [{n,cls,d:[[s,e],...],okEnd}] — d = 근무구간(분), 나머지는 휴식.
+   okEnd: 착륙 전 마지막 휴식(FCRM 기본 1:30)은 1회 최소 2시간 점검에서 제외.
+   segs:  [[s,e,'좌석 조합'],...] — 시간순 근무 편조 */
+function laneCard(o,S,T){
+  const warns=[],tots=[];
+  let lanes='';
+  o.crews.forEach(c=>{
+    const d=c.d.map(([s,e])=>[Math.round(s),Math.round(e)]).filter(b=>b[1]>b[0]);
+    let cur=0,duty=0;
+    const gap=(a,b)=>{
+      if(b-a>0&&b-a<120&&!(c.okEnd&&b===T))warns.push(`${c.n} 휴식 ${dur(b-a)} — 1회 최소 2시간 미만`);
+    };
+    d.forEach(([s,e])=>{
+      gap(cur,s);
+      duty+=e-s;
+      if(e-s>360)warns.push(`${c.n} 연속 근무 ${dur(e-s)} — 권장 최대 6시간 초과`);
+      cur=e;
+    });
+    gap(cur,T);
+    lanes+=`<div class="lane"><span class="lname">${c.n}</span>${laneBar(d,T,c.cls)}</div>`;
+    tots.push(`${c.n} 근무 ${dur(duty)} · 휴식 ${dur(T-duty)}`);
+  });
+  const rows=o.segs.map(([s,e,who])=>{
+    s=Math.round(s);e=Math.round(e);
+    return `<div class="seg-row"><span>${clk(S+s)} – ${clk(S+e)}</span><span class="who">${who} · ${dur(e-s)}</span></div>`;
+  }).join('');
+  const chips=o.chips?`<div class="pchips">${o.chips.opts.map(([v,l])=>
+    `<span class="pchip${cs[o.chips.k]===v?' on':''}" data-k="${o.chips.k}" data-v="${v}">${l}</span>`).join('')}</div>`:'';
+  const w=[...new Set((o.warn||[]).concat(warns))];
+  return `<div class="pat"><h3>${o.title}</h3>${chips}${o.sub?`<div class="psub">${o.sub}</div>`:''}
+    ${lanes}${rows}<div class="tot">${tots.join(' / ')}</div>
+    ${w.map(x=>`<div class="pwarn">⚠ ${x}</div>`).join('')}</div>`;
+}
+
+/* FCRM 1.24.6.1 — 2 SET 4 Breaks: 휴식 순서 B1(P2) B2(P1) B3(P2) B4(P1).
+   [P2 쌍 Long 먼저?, P1 쌍 Long 먼저?] — null 은 균등 */
+const P4={
+  EQ:  ['Equal',  null,       '균등 분할 — 주야 출발 무관, 2회 휴식 동일'],
+  SSLL:['S-S-L-L',[false,false],'주간 출발 권고 — 첫 휴식 짧게, 착륙 전 휴식 길게(최대 4h)'],
+  LLSS:['L-L-S-S',[true,true], '야간 출발 권고 — 이륙 직후 WOCL에 긴 휴식(최대 4h)'],
+  LSSL:['L-S-S-L',[true,false],'개인 WOCL 맞춤 — P2/F2 초반 긴 휴식, 착륙 전 긴 휴식'],
+  SLLS:['S-L-L-S',[false,true],'중간 WOCL 집중 — 중반에 긴 휴식 2회 연속'],
+};
+/* 한 쌍의 휴식 X를 Short/Long 으로 나눔: Long 은 최대 4h, Short 은 최소 2h 를 우선.
+   지침에 비율이 없어 이 규칙은 앱의 해석이다 */
+function splitRest(X,longFirst){
+  if(longFirst==null)return[X/2,X/2];
+  // X > 8h 이면 둘 다 4h 를 넘으므로 균등에 가깝게(Long ≥ Short 유지)
+  const L=Math.max(X/2,Math.min(240,X-120)), Sh=X-L;
+  return longFirst?[L,Sh]:[Sh,L];
+}
+/* 3 PILOTS (2C1F) 예시안 — 지침 4.마.1) 표. 세 명 모두 근무 2/3 · 휴식 1/3 */
+function p3Plan(v,T){
+  const a=T/6,b=T/3,c=T/2,d=2*T/3,e=5*T/6;
+  const C2=[[a,e]];
+  if(v==='1')return{C1:[[0,b],[d,T]],C2,F:[[0,a],[b,d],[e,T]],
+    segs:[[0,a,'C1 + F (이륙)'],[a,b,'C1 + C2'],[b,d,'C2 + F'],[d,e,'C1 + C2'],[e,T,'C1 + F (착륙)']]};
+  if(v==='2')return{C1:[[0,a],[b,d],[e,T]],C2,F:[[0,b],[d,T]],
+    segs:[[0,a,'C1 + F (이륙)'],[a,b,'C2 + F'],[b,d,'C1 + C2'],[d,e,'C2 + F'],[e,T,'C1 + F (착륙)']]};
+  return{C1:[[0,c],[e,T]],C2,F:[[0,a],[c,T]],
+    segs:[[0,a,'C1 + F (이륙)'],[a,c,'C1 + C2'],[c,e,'C2 + F'],[e,T,'C1 + F (착륙)']]};
+}
+
 function calcAll(){
   const out=$('calcOut'); if(!out)return;
   const T=cs.th*60+cs.tm, R=cs.rh*60+cs.rm, S=cs.sh*60+cs.sm;
   if(T<=0){out.innerHTML='<div class="err">총 비행시간을 입력하세요.</div>';return;}
   let html='';
-  /* PATTERN 1 : P1 → P2 → P1(착륙) */
-  if(R<=0){
-    html+='<div class="err">패턴 1·2 — 마지막 근무시간을 입력하세요 (이륙·착륙 동일 조종사 유지용).</div>';
-  }else if(R>=T/2){
-    html+='<div class="err">패턴 1·2 — 마지막 근무시간이 비행시간의 절반 이상이라 계산할 수 없습니다.</div>';
+
+  /* 2 SET · 예시 1안 — T/O ¼ · CRZ ½ · L/D ¼ (지침 4.마.2) */
+  html+=laneCard({title:'2 SET · 예시 1안',
+    sub:'T/O ¼ · CRZ ½ · L/D ¼ — P1/F1 이륙·착륙(TL), P2/F2 Relief 순항(CR)',
+    crews:[{n:'P1/F1',cls:'bp1',d:[[0,T/4],[3*T/4,T]]},{n:'P2/F2',cls:'bp2',d:[[T/4,3*T/4]]}],
+    segs:[[0,T/4,'P1/F1 (이륙)'],[T/4,3*T/4,'P2/F2'],[3*T/4,T,'P1/F1 (착륙)']]},S,T);
+
+  /* 2 SET · 4 Breaks (예시 2안 / FCRM 1.24.6.1)
+     P1/F1 휴식 = T/2 를 2회, P2/F2 휴식 = T/2 − R 을 2회 + 착륙 전 마지막 휴식 R */
+  const chipsP4={k:'p4',opts:Object.keys(P4).map(k=>[k,P4[k][0]])};
+  if(R<=0||R>=T/2){
+    html+=`<div class="pat"><h3>2 SET · 4 BREAKS</h3><div class="err">${R<=0
+      ?'마지막 근무시간(P1/F1 착륙 전 근무, 기본 1:30)을 입력하세요.'
+      :'마지막 근무시간이 비행시간의 절반 이상이라 계산할 수 없습니다.'}</div></div>`;
   }else{
-    const b1=[0,T/2-R,T-R,T].map(Math.round);
-    html+=segCard('PATTERN 1 · 2 PILOTS — 교대 2회',b1,['p1','p2','p1'],S,T,
-      `근무 합계 — P1 ${dur(T/2)} · P2 ${dur(T/2)} (P1 이륙·착륙)`);
-    /* PATTERN 2 : P1 → P2 → P1 → P2 → P1(착륙) */
-    const a=(T/2-R)/2, b=T/4;
-    const b2=[0,a,a+b,2*a+b,T-R,T].map(Math.round);
-    html+=segCard('PATTERN 2 · 2 PILOTS — 교대 4회',b2,['p1','p2','p1','p2','p1'],S,T,
-      `근무 합계 — P1 ${dur(T/2)} · P2 ${dur(T/2)} (P1 이륙·착륙)`);
+    const p=P4[cs.p4]||P4.EQ, ord=p[1]||[null,null];
+    const [a1,a2]=splitRest(T/2-R,ord[0]), [b1,b2]=splitRest(T/2,ord[1]);
+    const t1=a1,t2=t1+b1,t3=t2+a2,t4=T-R;
+    html+=laneCard({title:'2 SET · 4 BREAKS — '+p[0],chips:chipsP4,
+      sub:`${p[2]} · P2/F2 착륙 전 마지막 휴식 ${dur(R)} (FCRM 1.24.6.1)`,
+      crews:[{n:'P1/F1',cls:'bp1',d:[[0,t1],[t2,t3],[t4,T]]},
+             {n:'P2/F2',cls:'bp2',d:[[t1,t2],[t3,t4]],okEnd:true}],
+      segs:[[0,t1,'P1/F1 (이륙)'],[t1,t2,'P2/F2'],[t2,t3,'P1/F1'],[t3,t4,'P2/F2'],[t4,T,'P1/F1 (착륙)']]},S,T);
   }
-  /* PATTERN 3 : 3 PILOTS (P1·P2·F1, 동시 2명 근무)
-     이륙·착륙은 반드시 P1+F1. P2가 중간에 F1 → P1 순서로 교대해 주고,
-     세 명 모두 근무 2T/3 · 휴식 T/3 로 같게 나눈다.
-     0–T/6 P1+F1(이륙) · T/6–T/2 P1+P2 · T/2–5T/6 P2+F1 · 5T/6–T P1+F1(착륙) */
-  const q1=Math.round(T/6), q2=Math.round(T/2), q3=Math.round(5*T/6);
-  html+=`<div class="pat"><h3>PATTERN 3 · 3 PILOTS — P1·P2·F1</h3>
-    <div class="lane"><span class="lname">P1</span>${laneBar([[0,q2],[q3,T]],T,'bp1')}</div>
-    <div class="lane"><span class="lname">P2</span>${laneBar([[q1,q3]],T,'bp2')}</div>
-    <div class="lane"><span class="lname">F1</span>${laneBar([[0,q1],[q2,T]],T,'bp3')}</div>
-    <div class="seg-row"><span>${clk(S)} – ${clk(S+q1)}</span><span class="who">P1 + F1 (이륙)</span></div>
-    <div class="seg-row"><span>${clk(S+q1)} – ${clk(S+q2)}</span><span class="who">P1 + P2</span></div>
-    <div class="seg-row"><span>${clk(S+q2)} – ${clk(S+q3)}</span><span class="who">P2 + F1</span></div>
-    <div class="seg-row"><span>${clk(S+q3)} – ${clk(S+T)}</span><span class="who">P1 + F1 (착륙)</span></div>
-    <div class="tot">각 조종사 근무 ${dur(2*T/3)} · 휴식 ${dur(T/3)} — P1 휴식 ${clk(S+q2)}–${clk(S+q3)} · F1 휴식 ${clk(S+q1)}–${clk(S+q2)} · P2 휴식 ${clk(S)}–${clk(S+q1)}, ${clk(S+q3)}–${clk(S+T)} (P1·F1 이륙·착륙)</div>
-  </div>`;
+
+  /* 3 PILOTS (2C1F) — 예시 1·2·3안 */
+  const p3=p3Plan(cs.p3,T);
+  html+=laneCard({title:'3 PILOTS (2C1F) · 예시 '+cs.p3+'안',
+    chips:{k:'p3',opts:[['1','1안'],['2','2안'],['3','3안']]},
+    sub:'C1·F 이륙·착륙(TL), C2 순항(CR) — 각자 근무 ⅔ · 휴식 ⅓',
+    crews:[{n:'C1',cls:'bp1',d:p3.C1},{n:'C2',cls:'bp2',d:p3.C2},{n:'F',cls:'bp3',d:p3.F}],
+    segs:p3.segs},S,T);
+
+  /* 5 PILOTS (3C+2F) — 지침 5.바.6) 5등분, 좌석 순서 좌·우 */
+  const f=T/5;
+  html+=laneCard({title:'5 PILOTS (3C+2F)',
+    sub:'뉴욕→인천, 승무시간 16h 초과 예상 시 (최대 17h) · 적용 ~2026.12.16 · Duty Code 5C/5D/5B/5F · 좌석 표기 좌·우',
+    warn:T>17*60?['5P 승무시간 계획 최대 17시간 초과']:[],
+    crews:[{n:'C1',cls:'bp1',d:[[0,f],[4*f,T]]},{n:'C2',cls:'bp2',d:[[f,3*f]]},
+           {n:'C3',cls:'bp4',d:[[2*f,4*f]]},{n:'F1',cls:'bp3',d:[[0,f],[4*f,T]]},
+           {n:'F2',cls:'bp5',d:[[f,2*f],[3*f,4*f]]}],
+    segs:[[0,f,'C1 5C · F1 5F (이륙)'],[f,2*f,'C2 5D · F2 5F'],[2*f,3*f,'C2 5D · C3 5B'],
+          [3*f,4*f,'C3 5B · F2 5F'],[4*f,T,'C1 5C · F1 5F (착륙)']]},S,T);
+
   out.innerHTML=html;
 }
 
